@@ -1,0 +1,167 @@
+{
+    "resourceType": "ViewDefinition",
+    "id": "omop-measurement",
+    "url": "http://demo.aidbox.app/ViewDefinition/omop-measurement",
+    "version": "1.0.0",
+    "name": "OmopMeasurement",
+    "title": "OMOP Measurement (Lab Results)",
+    "status": "active",
+    "experimental": true,
+    "extension": [
+        {
+            "url": "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension": [
+                { "url": "materialization", "valueCode": "view" },
+                { "url": "schema",          "valueString": "omop" }
+            ]
+        }
+    ],
+    "publisher": "Health Samurai | SQL-on-FHIR Demo",
+    "contact": [
+        {
+            "name": "Demo Team",
+            "telecom": [
+                {
+                    "system": "url",
+                    "value": "http://demo.aidbox.app"
+                }
+            ]
+        }
+    ],
+    "description": "Simplified OMOP CDM measurement table derived directly from FHIR Observation resources (laboratory events). One row per lab result. Maps to OMOP CDM v5 measurement domain. Scoped to lab events only (mimic-observation-labevents profile). Note: concept IDs are not resolved — source values are used directly (simplified OMOP). Source: MIMIC-on-FHIR Observation (lab events).",
+    "copyright": "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource": "Observation",
+    "where": [
+        {
+            "path": "meta.profile.where($this = 'http://mimic.mit.edu/fhir/mimic/StructureDefinition/mimic-observation-labevents').exists()",
+            "description": "Filter to lab events by MIMIC profile (mimic-observation-labevents)"
+        }
+    ],
+    "select": [
+        {
+            "column": [
+                {
+                    "path": "getResourceKey()",
+                    "name": "measurement_id",
+                    "description": "OMOP measurement_id — unique measurement identifier (UUID from FHIR Observation.id)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "subject.getReferenceKey(Patient)",
+                    "name": "person_id",
+                    "description": "OMOP person_id — reference to patient, joins to omop.person.person_id",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "code.coding.where(system = 'http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-d-labitems').display",
+                    "name": "measurement_source_value",
+                    "description": "OMOP measurement_source_value — lab test name from MIMIC d_labitems (e.g. Creatinine, Glucose, White Blood Cells). Simplified OMOP: concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "code.coding.where(system = 'http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-d-labitems').code",
+                    "name": "measurement_concept_id",
+                    "description": "OMOP measurement_concept_id — MIMIC item ID used as source concept (simplified OMOP: no standard concept lookup). Use measurement_source_value for human-readable name.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "effectiveDateTime",
+                    "name": "measurement_datetime",
+                    "description": "OMOP measurement_datetime — specimen collection date/time. PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/dateTime",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "TIMESTAMP WITH TIME ZONE" }
+                    ]
+                },
+                {
+                    "path": "valueQuantity.value",
+                    "name": "value_as_number",
+                    "description": "OMOP value_as_number — numeric result value (NULL for text-only results)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/decimal",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "NUMERIC" }
+                    ]
+                },
+                {
+                    "path": "valueString",
+                    "name": "value_as_string",
+                    "description": "OMOP value_as_string — text result value (e.g. POSITIVE, NEGATIVE) — present when value_as_number is NULL",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "valueQuantity.unit",
+                    "name": "unit_source_value",
+                    "description": "OMOP unit_source_value — unit of measurement (e.g. mg/dL, mEq/L, K/uL). Simplified OMOP: unit concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "referenceRange.low.value",
+                    "name": "range_low",
+                    "description": "OMOP range_low — lower bound of normal reference range",
+                    "type": "http://hl7.org/fhir/StructureDefinition/decimal",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "NUMERIC" }
+                    ]
+                },
+                {
+                    "path": "referenceRange.high.value",
+                    "name": "range_high",
+                    "description": "OMOP range_high — upper bound of normal reference range",
+                    "type": "http://hl7.org/fhir/StructureDefinition/decimal",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "NUMERIC" }
+                    ]
+                },
+                {
+                    "path": "status",
+                    "name": "measurement_source_concept_id",
+                    "description": "OMOP measurement_source_concept_id — observation status used as source (final, corrected, cancelled). Simplified OMOP.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                }
+            ]
+        }
+    ]
+}

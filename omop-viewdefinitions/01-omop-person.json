@@ -1,0 +1,95 @@
+{
+    "resourceType": "ViewDefinition",
+    "id": "omop-person",
+    "url": "http://demo.aidbox.app/ViewDefinition/omop-person",
+    "version": "1.0.0",
+    "name": "OmopPerson",
+    "title": "OMOP Person",
+    "status": "active",
+    "experimental": true,
+    "extension": [
+        {
+            "url": "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension": [
+                { "url": "materialization", "valueCode": "view" },
+                { "url": "schema",          "valueString": "omop" }
+            ]
+        }
+    ],
+    "publisher": "Health Samurai | SQL-on-FHIR Demo",
+    "contact": [
+        {
+            "name": "Demo Team",
+            "telecom": [
+                {
+                    "system": "url",
+                    "value": "http://demo.aidbox.app"
+                }
+            ]
+        }
+    ],
+    "description": "Simplified OMOP CDM person table derived directly from FHIR Patient resources. One row per patient. Maps to OMOP CDM v5 person domain. Note: concept IDs are not resolved — source values are used directly (simplified OMOP). Source: MIMIC-on-FHIR Patient.",
+    "copyright": "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. Data is de-identified per HIPAA Safe Harbor. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource": "Patient",
+    "select": [
+        {
+            "column": [
+                {
+                    "path": "getResourceKey()",
+                    "name": "person_id",
+                    "description": "OMOP person_id — unique patient identifier (UUID from FHIR Patient.id)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "identifier.where(system = 'http://mimic.mit.edu/fhir/mimic/identifier/patient').value",
+                    "name": "person_source_value",
+                    "description": "OMOP person_source_value — MIMIC-IV subject_id, original integer patient identifier before UUID mapping",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "gender",
+                    "name": "gender_source_value",
+                    "description": "OMOP gender_source_value — biological sex from FHIR Patient.gender (male/female). Simplified OMOP: concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "birthDate",
+                    "name": "birth_datetime",
+                    "description": "OMOP birth_datetime — date of birth (de-identified / date-shifted in MIMIC). PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/date",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "DATE" }
+                    ]
+                },
+                {
+                    "path": "maritalStatus.coding.where(system = 'http://terminology.hl7.org/CodeSystem/v3-MaritalStatus').code",
+                    "name": "race_source_value",
+                    "description": "OMOP race_source_value — approximated from marital status (MIMIC does not carry race in FHIR; this field is a placeholder). Simplified OMOP.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                }
+            ]
+        }
+    ]
+}

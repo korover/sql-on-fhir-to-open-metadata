@@ -1,0 +1,28 @@
+{ns hl7-terminology-r4.value-set.v3-KnowledgeSubjectObservationValue,
+ import #{zen.fhir},
+ value-set {:zen/tags #{zen.fhir/value-set},
+            :zen/desc "Observation values used to indicate a knowledge subject of interest for which knowledge content is requested (e.g., a medication, a laboratory test, a medical condition).",
+            :zen.fhir/version "0.6.42",
+            :fhir/code-systems #{{:fhir/url "https://www.nlm.nih.gov/mesh",
+                                  :zen.fhir/content :not-present}
+                                 {:fhir/url "http://hl7.org/fhir/sid/ndc",
+                                  :zen.fhir/content :not-present}
+                                 {:fhir/url "http://terminology.hl7.org/CodeSystem/icd10",
+                                  :zen.fhir/content :not-present}
+                                 {:fhir/url "http://loinc.org",
+                                  :zen.fhir/content :not-present}
+                                 {:fhir/url "http://www.nlm.nih.gov/research/umls/rxnorm",
+                                  :zen.fhir/content :not-present}
+                                 {:fhir/url "http://terminology.hl7.org/CodeSystem/icd9cm",
+                                  :zen.fhir/content :not-present}
+                                 {:fhir/url "http://snomed.info/sct",
+                                  :zen.fhir/content :not-present}},
+            :uri "http://terminology.hl7.org/ValueSet/v3-KnowledgeSubjectObservationValue",
+            :version "4.0.0",
+            :ftr {:module "hl7-terminology-r4",
+                  :source-url "https://storage.googleapis.com",
+                  :source-type :cloud-storage,
+                  :ftr-path "ftr",
+                  :tag "init",
+                  :validation-index {:type :nippy,
+                                     :file "index.nippy"}}}}

@@ -1,0 +1,223 @@
+{
+    "resourceType":  "ViewDefinition",
+    "id":  "diagnoses",
+    "url":  "http://demo.aidbox.app/ViewDefinition/diagnoses",
+    "version":  "1.0.0",
+    "name":  "Diagnoses",
+    "title":  "Diagnoses (ICD Codes)",
+    "status":  "active",
+    "experimental":  true,
+    "extension":  [
+        {
+            "url":  "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension":  [
+                { "url":  "materialization", "valueCode":  "view" },
+                { "url":  "schema",          "valueString":  "sof" }
+            ]
+        }
+    ],
+    "publisher":  "Health Samurai | SQL-on-FHIR Demo",
+    "contact":  [
+                    {
+                        "name":  "Demo Team",
+                        "telecom":  [
+                                        {
+                                            "system":  "url",
+                                            "value":  "http://demo.aidbox.app"
+                                        }
+                                    ]
+                    }
+                ],
+    "description":  "ICD-coded encounter diagnoses for cohort selection and comorbidity characterization. One row per diagnosis. Covers both ICD-9 and ICD-10 coded conditions. Source: MIMIC-on-FHIR MimicCondition.",
+    "copyright":  "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource":  "Condition",
+    "select":  [
+                   {
+                       "column":  [
+                                      {
+                                          "path":  "getResourceKey()",
+                                          "name":  "condition_id",
+                                          "description":  "Unique condition identifier (UUID)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "subject.getReferenceKey(Patient)",
+                                          "name":  "patient_id",
+                                          "description":  "Reference to patient â€” joins to pt-demographics.patient_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "encounter.getReferenceKey(Encounter)",
+                                          "name":  "encounter_id",
+                                          "description":  "Reference to encounter where diagnosis was recorded",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.code",
+                                          "name":  "icd_code",
+                                          "description":  "ICD-9 or ICD-10 diagnosis code (e.g. V462, J96.00)",
+                                          "collection":  true,
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR[]"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.system",
+                                          "name":  "icd_system",
+                                          "description":  "Coding system URI distinguishing ICD-9 vs ICD-10 (mimic-diagnosis-icd9 or mimic-diagnosis-icd10)",
+                                          "collection":  true,
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/uri",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR[]"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.display",
+                                          "name":  "diagnosis_desc",
+                                          "description":  "Human-readable diagnosis description",
+                                          "collection":  true,
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR[]"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "category.coding.where(system = \u0027http://terminology.hl7.org/CodeSystem/condition-category\u0027).code",
+                                          "name":  "category",
+                                          "description":  "Condition category (encounter-diagnosis)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "clinicalStatus.coding.where(system = \u0027http://terminology.hl7.org/CodeSystem/condition-clinical\u0027).code",
+                                          "name":  "clinical_status",
+                                          "description":  "Clinical status (active, inactive, resolved) â€” may be absent in MIMIC",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "recordedDate",
+                                          "name":  "recorded_date",
+                                          "description":  "Date diagnosis was recorded â€” may be absent in MIMIC encounter-diagnosis",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/date",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "DATE"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   }
+               ]
+}

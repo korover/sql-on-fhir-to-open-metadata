@@ -1,0 +1,226 @@
+{
+    "resourceType":  "ViewDefinition",
+    "id":  "vital-signs",
+    "url":  "http://demo.aidbox.app/ViewDefinition/vital-signs",
+    "version":  "1.0.0",
+    "name":  "VitalSigns",
+    "title":  "ICU Vital Signs (Chartevents)",
+    "status":  "active",
+    "experimental":  true,
+    "extension":  [
+        {
+            "url":  "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension":  [
+                { "url":  "materialization", "valueCode":  "view" },
+                { "url":  "schema",          "valueString":  "sof" }
+            ]
+        }
+    ],
+    "publisher":  "Health Samurai | SQL-on-FHIR Demo",
+    "contact":  [
+                    {
+                        "name":  "Demo Team",
+                        "telecom":  [
+                                        {
+                                            "system":  "url",
+                                            "value":  "http://demo.aidbox.app"
+                                        }
+                                    ]
+                    }
+                ],
+    "description":  "ICU charted vital signs and clinical measurements for physiological time-series research. One row per measurement event. Note: uses MIMIC-specific item codes and category system (not standard LOINC). Source: MIMIC-on-FHIR MimicObservationChartevents.",
+    "copyright":  "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource":  "Observation",
+    "where":  [
+                  {
+                      "path":  "meta.profile.where($this = \u0027http://mimic.mit.edu/fhir/mimic/StructureDefinition/mimic-observation-chartevents\u0027).exists()",
+                      "description":  "Filter to ICU chartevents by MIMIC profile (mimic-observation-chartevents)"
+                  }
+              ],
+    "select":  [
+                   {
+                       "column":  [
+                                      {
+                                          "path":  "getResourceKey()",
+                                          "name":  "obs_id",
+                                          "description":  "Unique observation identifier (UUID)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "subject.getReferenceKey(Patient)",
+                                          "name":  "patient_id",
+                                          "description":  "Reference to patient â€” joins to pt-demographics.patient_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "encounter.getReferenceKey(Encounter)",
+                                          "name":  "encounter_id",
+                                          "description":  "Reference to ICU encounter â€” joins to icu-stays.stay_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-chartevents-d-items\u0027).code",
+                                          "name":  "mimic_itemid",
+                                          "description":  "MIMIC-IV chartevent item ID (d_items.itemid)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-chartevents-d-items\u0027).display",
+                                          "name":  "vital_name",
+                                          "description":  "Vital sign name (e.g. Heart Rate, Temperature Fahrenheit, SpO2)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "effectiveDateTime",
+                                          "name":  "measurement_time",
+                                          "description":  "Date/time of measurement",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/dateTime",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "TIMESTAMP WITH TIME ZONE"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "valueQuantity.value",
+                                          "name":  "value_numeric",
+                                          "description":  "Numeric measurement value (NULL for non-numeric values â€” check data quality)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/decimal",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "NUMERIC"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "valueQuantity.unit",
+                                          "name":  "unit",
+                                          "description":  "Unit of measurement (e.g. bpm, mmHg, degF, %)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "status",
+                                          "name":  "status",
+                                          "description":  "Observation status (final)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "vital-signs"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   }
+               ]
+}

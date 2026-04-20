@@ -1,0 +1,266 @@
+{
+    "resourceType":  "ViewDefinition",
+    "id":  "hospital-encounters",
+    "url":  "http://demo.aidbox.app/ViewDefinition/hospital-encounters",
+    "version":  "1.0.0",
+    "name":  "HospitalEncounters",
+    "title":  "Hospital Encounters (Admissions)",
+    "status":  "active",
+    "experimental":  true,
+    "extension":  [
+        {
+            "url":  "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension":  [
+                { "url":  "materialization", "valueCode":  "view" },
+                { "url":  "schema",          "valueString":  "sof" }
+            ]
+        }
+    ],
+    "publisher":  "Health Samurai | SQL-on-FHIR Demo",
+    "contact":  [
+                    {
+                        "name":  "Demo Team",
+                        "telecom":  [
+                                        {
+                                            "system":  "url",
+                                            "value":  "http://demo.aidbox.app"
+                                        }
+                                    ]
+                    }
+                ],
+    "description":  "Hospital admission records for defining study periods and inclusion/exclusion criteria. One row per hospital stay. Source: MIMIC-on-FHIR MimicEncounter (identifier system: encounter-hosp).",
+    "copyright":  "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource":  "Encounter",
+    "where":  [
+                  {
+                      "path":  "identifier.where(system = \u0027http://mimic.mit.edu/fhir/mimic/identifier/encounter-hosp\u0027).exists()",
+                      "description":  "Select only hospital admission encounters (excludes ICU and ED sub-encounters)"
+                  }
+              ],
+    "select":  [
+                   {
+                       "column":  [
+                                      {
+                                          "path":  "getResourceKey()",
+                                          "name":  "encounter_id",
+                                          "description":  "Unique encounter identifier (UUID)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "identifier.where(system = \u0027http://mimic.mit.edu/fhir/mimic/identifier/encounter-hosp\u0027).value",
+                                          "name":  "hadm_id",
+                                          "description":  "MIMIC-IV hospital admission ID (hadm_id)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "subject.getReferenceKey(Patient)",
+                                          "name":  "patient_id",
+                                          "description":  "Reference to patient â€” joins to pt-demographics.patient_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "period.start",
+                                          "name":  "admission_time",
+                                          "description":  "Hospital admission date/time",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/dateTime",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "TIMESTAMP WITH TIME ZONE"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "period.end",
+                                          "name":  "discharge_time",
+                                          "description":  "Hospital discharge date/time (NULL if still admitted â€” check data quality)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/dateTime",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "TIMESTAMP WITH TIME ZONE"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "class.code",
+                                          "name":  "encounter_class",
+                                          "description":  "HL7 encounter class code (AMB=ambulatory used for inpatient in MIMIC)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "serviceType.coding.code",
+                                          "name":  "service_type",
+                                          "description":  "Hospital service (MED=medicine, SURG=surgery, NMED=neurology, etc.)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "priority.coding.code",
+                                          "name":  "priority",
+                                          "description":  "Admission priority (UR=urgent, EL=elective, etc.)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "hospitalization.admitSource.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-admit-source\u0027).code",
+                                          "name":  "admit_source",
+                                          "description":  "Admission source (e.g. TRANSFER FROM HOSPITAL, EMERGENCY ROOM, PHYSICIAN REFERRAL)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "hospitalization.dischargeDisposition.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-discharge-disposition\u0027).code",
+                                          "name":  "discharge_disposition",
+                                          "description":  "Discharge disposition (HOME, DIED, SKILLED NURSING FACILITY, REHAB, etc.)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "status",
+                                          "name":  "status",
+                                          "description":  "Encounter status (finished)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "encounter"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   }
+               ]
+}

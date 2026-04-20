@@ -1,0 +1,11 @@
+{ns hl7-fhir-r4-core.search.Bundle-message,
+ import #{zen.fhir},
+ search {:zen/tags #{zen.fhir/search},
+         :fhir/id "Bundle-message",
+         :fhir/url "http://hl7.org/fhir/SearchParameter/Bundle-message",
+         :fhir/type "reference",
+         :name "message",
+         :expr {:Bundle {:knife [["entry" 0 "resource"]],
+                         :jsonpath ["$.\"entry\"[0].\"resource\"[*]"],
+                         :data-types #{},
+                         :template :reference}}}}

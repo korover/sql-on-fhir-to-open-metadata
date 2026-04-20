@@ -1,0 +1,134 @@
+{
+    "resourceType": "ViewDefinition",
+    "id": "omop-visit-occurrence",
+    "url": "http://demo.aidbox.app/ViewDefinition/omop-visit-occurrence",
+    "version": "1.0.0",
+    "name": "OmopVisitOccurrence",
+    "title": "OMOP Visit Occurrence",
+    "status": "active",
+    "experimental": true,
+    "extension": [
+        {
+            "url": "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension": [
+                { "url": "materialization", "valueCode": "view" },
+                { "url": "schema",          "valueString": "omop" }
+            ]
+        }
+    ],
+    "publisher": "Health Samurai | SQL-on-FHIR Demo",
+    "contact": [
+        {
+            "name": "Demo Team",
+            "telecom": [
+                {
+                    "system": "url",
+                    "value": "http://demo.aidbox.app"
+                }
+            ]
+        }
+    ],
+    "description": "Simplified OMOP CDM visit_occurrence table derived directly from FHIR Encounter resources (hospital admissions only). One row per hospital stay. Maps to OMOP CDM v5 visit_occurrence domain. Note: concept IDs are not resolved — source values are used directly (simplified OMOP). Source: MIMIC-on-FHIR Encounter (identifier system: encounter-hosp).",
+    "copyright": "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource": "Encounter",
+    "where": [
+        {
+            "path": "identifier.where(system = 'http://mimic.mit.edu/fhir/mimic/identifier/encounter-hosp').exists()",
+            "description": "Select only hospital admission encounters (excludes ICU and ED sub-encounters)"
+        }
+    ],
+    "select": [
+        {
+            "column": [
+                {
+                    "path": "getResourceKey()",
+                    "name": "visit_occurrence_id",
+                    "description": "OMOP visit_occurrence_id — unique encounter identifier (UUID from FHIR Encounter.id)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "subject.getReferenceKey(Patient)",
+                    "name": "person_id",
+                    "description": "OMOP person_id — reference to patient, joins to omop.person.person_id",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "identifier.where(system = 'http://mimic.mit.edu/fhir/mimic/identifier/encounter-hosp').value",
+                    "name": "visit_source_value",
+                    "description": "OMOP visit_source_value — MIMIC-IV hospital admission ID (hadm_id)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "class.code",
+                    "name": "visit_concept_id",
+                    "description": "OMOP visit_concept_id — HL7 encounter class code used as source value (simplified OMOP: no concept lookup). AMB used for inpatient in MIMIC.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "period.start",
+                    "name": "visit_start_datetime",
+                    "description": "OMOP visit_start_datetime — hospital admission date/time. PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/dateTime",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "TIMESTAMP WITH TIME ZONE" }
+                    ]
+                },
+                {
+                    "path": "period.end",
+                    "name": "visit_end_datetime",
+                    "description": "OMOP visit_end_datetime — hospital discharge date/time (NULL if still admitted). PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/dateTime",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "TIMESTAMP WITH TIME ZONE" }
+                    ]
+                },
+                {
+                    "path": "hospitalization.admitSource.coding.where(system = 'http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-admit-source').code",
+                    "name": "admitted_from_source_value",
+                    "description": "OMOP admitted_from_source_value — admission source code (TRANSFER FROM HOSPITAL, EMERGENCY ROOM, PHYSICIAN REFERRAL, etc.)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "hospitalization.dischargeDisposition.coding.where(system = 'http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-discharge-disposition').code",
+                    "name": "discharge_to_source_value",
+                    "description": "OMOP discharge_to_source_value — discharge disposition code (HOME, DIED, SKILLED NURSING FACILITY, REHAB, etc.)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "encounter" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                }
+            ]
+        }
+    ]
+}

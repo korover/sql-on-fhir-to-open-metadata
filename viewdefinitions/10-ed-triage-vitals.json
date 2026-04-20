@@ -1,0 +1,311 @@
+{
+    "resourceType":  "ViewDefinition",
+    "id":  "ed-triage-vitals",
+    "url":  "http://demo.aidbox.app/ViewDefinition/ed-triage-vitals",
+    "version":  "1.0.0",
+    "name":  "EdTriageVitals",
+    "title":  "ED Triage Vital Signs",
+    "status":  "active",
+    "experimental":  true,
+    "extension":  [
+        {
+            "url":  "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension":  [
+                { "url":  "materialization", "valueCode":  "view" },
+                { "url":  "schema",          "valueString":  "sof" }
+            ]
+        }
+    ],
+    "publisher":  "Health Samurai | SQL-on-FHIR Demo",
+    "contact":  [
+                    {
+                        "name":  "Demo Team",
+                        "telecom":  [
+                                        {
+                                            "system":  "url",
+                                            "value":  "http://demo.aidbox.app"
+                                        }
+                                    ]
+                    }
+                ],
+    "description":  "Emergency department triage vital signs with LOINC coding. Blood pressure panels are expanded via component (systolic + diastolic as separate rows). Used for ED acuity, triage severity, and pre-hospital trajectory research. Source: MIMIC-on-FHIR MimicObservationVitalSignsED.",
+    "copyright":  "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource":  "Observation",
+    "where":  [
+                  {
+                      "path":  "meta.profile.where($this = \u0027http://mimic.mit.edu/fhir/mimic/StructureDefinition/mimic-observation-vital-signs\u0027).exists()",
+                      "description":  "Filter to ED vital signs profile (mimic-observation-vital-signs)"
+                  }
+              ],
+    "select":  [
+                   {
+                       "column":  [
+                                      {
+                                          "path":  "getResourceKey()",
+                                          "name":  "obs_id",
+                                          "description":  "Unique observation identifier (UUID)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "subject.getReferenceKey(Patient)",
+                                          "name":  "patient_id",
+                                          "description":  "Reference to patient â€” joins to pt-demographics.patient_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "encounter.getReferenceKey(Encounter)",
+                                          "name":  "encounter_id",
+                                          "description":  "Reference to ED encounter",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.where(system = \u0027http://loinc.org\u0027).code",
+                                          "name":  "loinc_code",
+                                          "description":  "LOINC code for the vital sign panel (e.g. 85354-9 = Blood Pressure)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.where(system = \u0027http://loinc.org\u0027).display",
+                                          "name":  "panel_name",
+                                          "description":  "LOINC display name for the vital panel",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "effectiveDateTime",
+                                          "name":  "triage_time",
+                                          "description":  "Date/time vital signs were recorded at triage",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/dateTime",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "TIMESTAMP WITH TIME ZONE"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "valueQuantity.value",
+                                          "name":  "value_numeric",
+                                          "description":  "Numeric value for single-component vitals (NULL for multi-component panels like BP)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/decimal",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "NUMERIC"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "valueQuantity.unit",
+                                          "name":  "unit",
+                                          "description":  "Unit for single-component vitals",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "status",
+                                          "name":  "status",
+                                          "description":  "Observation status (final)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   },
+                   {
+                       "forEachOrNull":  "component",
+                       "column":  [
+                                      {
+                                          "path":  "code.coding.where(system = \u0027http://loinc.org\u0027).code",
+                                          "name":  "component_loinc",
+                                          "description":  "LOINC code for the component (e.g. 8480-6=Systolic BP, 8462-4=Diastolic BP)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.where(system = \u0027http://loinc.org\u0027).display",
+                                          "name":  "component_name",
+                                          "description":  "Component name (Systolic blood pressure, Diastolic blood pressure)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "valueQuantity.value",
+                                          "name":  "component_value",
+                                          "description":  "Numeric value for this component",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/decimal",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "NUMERIC"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "valueQuantity.unit",
+                                          "name":  "component_unit",
+                                          "description":  "Unit for this component (e.g. mm[Hg])",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "emergency"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   }
+               ]
+}

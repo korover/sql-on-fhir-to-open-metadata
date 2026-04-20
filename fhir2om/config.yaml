@@ -1,0 +1,78 @@
+fhir:
+  base_url: http://localhost:8888
+  auth:
+    type: basic
+    username: root
+    password: secret
+
+openmetadata:
+  host: http://localhost:8585
+  auth:
+    username: admin@open-metadata.org
+    password: admin
+
+profiling:
+  enabled: true
+  include_views: true
+  use_fqn_for_filtering: true
+  compute_metrics: true
+  compute_table_metrics: true
+  compute_column_metrics: true
+  profile_sample_type: PERCENTAGE
+  # profile_sample: 25
+  randomized_sample: true
+  sample_data_count: 50
+  thread_count: 5
+  timeout_seconds: 43200
+  database_filter_pattern:
+    includes: []
+    excludes: []
+  schema_filter_pattern:
+    includes: []
+    excludes: []
+  table_filter_pattern:
+    includes: []
+    excludes: []
+
+mappings:
+  - om_service: aidbox-postgres         # OM Database Service name (created by setup)
+    om_database: aidbox                 # PostgreSQL database name
+    om_schema: sof                      # Schema where ViewDefinitions are materialized
+
+    connection:                         # Postgres connection used for local crawl
+      host: localhost
+      port: 5437
+      user: postgres
+      password: postgres
+
+    fhir_service: aidbox-fhir           # OM Custom Database Service name for FHIR layer
+    fhir_base_url: http://localhost:8888
+
+    # Optional: override the auto-derived OM table name for a ViewDefinition.
+    # Default: ViewDefinition.name lowercased (e.g. "PatientDemographics" -> "patientdemographics")
+    table_overrides: []
+    # Example override:
+    # table_overrides:
+    #   - viewdefinition_id: pt-demographics
+    #     om_table: patientdemographics
+
+  - om_service: aidbox-postgres         # Same Postgres service — runtime OMOP views currently materialize into sof
+    om_database: aidbox
+    om_schema: sof                      # Runtime workaround: OMOP ViewDefinitions currently materialize into sof in this Aidbox build
+
+    connection:
+      host: localhost
+      port: 5437
+      user: postgres
+      password: postgres
+
+    fhir_service: aidbox-fhir           # Same FHIR virtual service for lineage
+    fhir_base_url: http://localhost:8888
+
+    # No table_overrides needed — fhir2om auto-derives names:
+    # OmopPerson -> omopperson, OmopVisitOccurrence -> omopvisitoccurrence, etc.
+    table_overrides: []
+
+    # Data product (cohort SQL view) configuration
+    omop_cohort_sql_file: ../omop/icu_sepsis_cohort.sql
+    omop_cohort_table: icu_sepsis_cohort

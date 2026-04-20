@@ -1,0 +1,188 @@
+{
+    "resourceType": "ViewDefinition",
+    "id": "omop-drug-exposure",
+    "url": "http://demo.aidbox.app/ViewDefinition/omop-drug-exposure",
+    "version": "1.0.0",
+    "name": "OmopDrugExposure",
+    "title": "OMOP Drug Exposure",
+    "status": "active",
+    "experimental": true,
+    "extension": [
+        {
+            "url": "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension": [
+                { "url": "materialization", "valueCode": "view" },
+                { "url": "schema",          "valueString": "omop" }
+            ]
+        }
+    ],
+    "publisher": "Health Samurai | SQL-on-FHIR Demo",
+    "contact": [
+        {
+            "name": "Demo Team",
+            "telecom": [
+                {
+                    "system": "url",
+                    "value": "http://demo.aidbox.app"
+                }
+            ]
+        }
+    ],
+    "description": "Simplified OMOP CDM drug_exposure table derived directly from FHIR MedicationRequest resources. One row per medication order (dosage instructions unnested via forEachOrNull). Maps to OMOP CDM v5 drug_exposure domain. Note: concept IDs are not resolved — source values are used directly (simplified OMOP). Source: MIMIC-on-FHIR MedicationRequest.",
+    "copyright": "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource": "MedicationRequest",
+    "select": [
+        {
+            "column": [
+                {
+                    "path": "getResourceKey()",
+                    "name": "drug_exposure_id",
+                    "description": "OMOP drug_exposure_id — unique medication order identifier (UUID from FHIR MedicationRequest.id)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "subject.getReferenceKey(Patient)",
+                    "name": "person_id",
+                    "description": "OMOP person_id — reference to patient, joins to omop.person.person_id",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "encounter.getReferenceKey(Encounter)",
+                    "name": "visit_occurrence_id",
+                    "description": "OMOP visit_occurrence_id — reference to hospital encounter, joins to omop.visit_occurrence.visit_occurrence_id",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "medicationReference.getReferenceKey(Medication)",
+                    "name": "drug_source_value",
+                    "description": "OMOP drug_source_value — reference key to Medication resource (drug master). Simplified OMOP: drug concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "authoredOn",
+                    "name": "drug_exposure_start_datetime",
+                    "description": "OMOP drug_exposure_start_datetime — date/time the order was authored. PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/dateTime",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "TIMESTAMP WITH TIME ZONE" }
+                    ]
+                },
+                {
+                    "path": "dispenseRequest.validityPeriod.start",
+                    "name": "drug_exposure_start_date",
+                    "description": "OMOP drug_exposure_start_date — start of the medication validity period. PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/dateTime",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "TIMESTAMP WITH TIME ZONE" }
+                    ]
+                },
+                {
+                    "path": "dispenseRequest.validityPeriod.end",
+                    "name": "drug_exposure_end_date",
+                    "description": "OMOP drug_exposure_end_date — end of the medication validity period. PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/dateTime",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "TIMESTAMP WITH TIME ZONE" }
+                    ]
+                },
+                {
+                    "path": "status",
+                    "name": "drug_type_source_value",
+                    "description": "OMOP drug_type_source_value — order status (active, completed, cancelled, on-hold, entered-in-error). Simplified OMOP: type concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "identifier.where(system = 'http://mimic.mit.edu/fhir/mimic/identifier/medication-request-phid').value",
+                    "name": "drug_source_concept_id",
+                    "description": "OMOP drug_source_concept_id — MIMIC-IV pharmacy ID (phid) used as source identifier",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                }
+            ]
+        },
+        {
+            "forEachOrNull": "dosageInstruction",
+            "column": [
+                {
+                    "path": "text",
+                    "name": "sig",
+                    "description": "OMOP sig — free-text dosage instruction (e.g. '15g/60mL Bottle')",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "doseAndRate.doseQuantity.value",
+                    "name": "quantity",
+                    "description": "OMOP quantity — numeric dose amount",
+                    "type": "http://hl7.org/fhir/StructureDefinition/decimal",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "NUMERIC" }
+                    ]
+                },
+                {
+                    "path": "doseAndRate.doseQuantity.unit",
+                    "name": "dose_unit_source_value",
+                    "description": "OMOP dose_unit_source_value — dose unit (mg, mL, gm, tab, etc.). Simplified OMOP: unit concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "route.coding.where(system = 'http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-medication-route').code",
+                    "name": "route_source_value",
+                    "description": "OMOP route_source_value — administration route (PO/NG=oral/nasogastric, IV, IM, SQ, etc.). Simplified OMOP: route concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "pharmacy" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                }
+            ]
+        }
+    ]
+}

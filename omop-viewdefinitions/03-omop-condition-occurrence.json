@@ -1,0 +1,131 @@
+{
+    "resourceType": "ViewDefinition",
+    "id": "omop-condition-occurrence",
+    "url": "http://demo.aidbox.app/ViewDefinition/omop-condition-occurrence",
+    "version": "1.0.0",
+    "name": "OmopConditionOccurrence",
+    "title": "OMOP Condition Occurrence",
+    "status": "active",
+    "experimental": true,
+    "extension": [
+        {
+            "url": "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension": [
+                { "url": "materialization", "valueCode": "view" },
+                { "url": "schema",          "valueString": "omop" }
+            ]
+        }
+    ],
+    "publisher": "Health Samurai | SQL-on-FHIR Demo",
+    "contact": [
+        {
+            "name": "Demo Team",
+            "telecom": [
+                {
+                    "system": "url",
+                    "value": "http://demo.aidbox.app"
+                }
+            ]
+        }
+    ],
+    "description": "Simplified OMOP CDM condition_occurrence table derived directly from FHIR Condition resources. One row per diagnosis. Maps to OMOP CDM v5 condition_occurrence domain. ICD-9 and ICD-10 codes included as arrays (collection). Note: concept IDs are not resolved — source values are used directly (simplified OMOP). Source: MIMIC-on-FHIR Condition.",
+    "copyright": "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource": "Condition",
+    "select": [
+        {
+            "column": [
+                {
+                    "path": "getResourceKey()",
+                    "name": "condition_occurrence_id",
+                    "description": "OMOP condition_occurrence_id — unique condition identifier (UUID from FHIR Condition.id)",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "subject.getReferenceKey(Patient)",
+                    "name": "person_id",
+                    "description": "OMOP person_id — reference to patient, joins to omop.person.person_id",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "encounter.getReferenceKey(Encounter)",
+                    "name": "visit_occurrence_id",
+                    "description": "OMOP visit_occurrence_id — reference to encounter where diagnosis was recorded, joins to omop.visit_occurrence.visit_occurrence_id",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "code.coding.code",
+                    "name": "condition_source_value",
+                    "description": "OMOP condition_source_value — ICD-9 or ICD-10 diagnosis codes (array, includes both systems). Simplified OMOP: concept ID not resolved. Use for cohort filtering with array operators.",
+                    "collection": true,
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "VARCHAR[]" }
+                    ]
+                },
+                {
+                    "path": "code.coding.display",
+                    "name": "condition_source_display",
+                    "description": "OMOP condition_source_display — human-readable diagnosis description corresponding to each code in condition_source_value",
+                    "collection": true,
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "VARCHAR[]" }
+                    ]
+                },
+                {
+                    "path": "code.coding.system",
+                    "name": "condition_coding_system",
+                    "description": "OMOP coding system URI — distinguishes ICD-9 (mimic-diagnosis-icd9) vs ICD-10 (mimic-diagnosis-icd10) entries",
+                    "collection": true,
+                    "type": "http://hl7.org/fhir/StructureDefinition/uri",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "VARCHAR[]" }
+                    ]
+                },
+                {
+                    "path": "recordedDate",
+                    "name": "condition_start_date",
+                    "description": "OMOP condition_start_date — date diagnosis was recorded (may be absent in MIMIC encounter-diagnosis). PHI-sensitive.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/date",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "DATE" }
+                    ]
+                },
+                {
+                    "path": "category.coding.where(system = 'http://terminology.hl7.org/CodeSystem/condition-category').code",
+                    "name": "condition_type_source_value",
+                    "description": "OMOP condition_type_source_value — condition category (encounter-diagnosis). Simplified OMOP: type concept ID not resolved.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "clinical" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                }
+            ]
+        }
+    ]
+}

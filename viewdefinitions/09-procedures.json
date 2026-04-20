@@ -1,0 +1,203 @@
+{
+    "resourceType":  "ViewDefinition",
+    "id":  "procedures",
+    "url":  "http://demo.aidbox.app/ViewDefinition/procedures",
+    "version":  "1.0.0",
+    "name":  "Procedures",
+    "title":  "Clinical Procedures",
+    "status":  "active",
+    "experimental":  true,
+    "extension":  [
+        {
+            "url":  "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension":  [
+                { "url":  "materialization", "valueCode":  "view" },
+                { "url":  "schema",          "valueString":  "sof" }
+            ]
+        }
+    ],
+    "publisher":  "Health Samurai | SQL-on-FHIR Demo",
+    "contact":  [
+                    {
+                        "name":  "Demo Team",
+                        "telecom":  [
+                                        {
+                                            "system":  "url",
+                                            "value":  "http://demo.aidbox.app"
+                                        }
+                                    ]
+                    }
+                ],
+    "description":  "ICD-coded clinical procedures for intervention characterization and research outcomes. Covers hospital procedures (ICD-9/10 coded). Source: MIMIC-on-FHIR MimicProcedure.",
+    "copyright":  "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource":  "Procedure",
+    "select":  [
+                   {
+                       "column":  [
+                                      {
+                                          "path":  "getResourceKey()",
+                                          "name":  "procedure_id",
+                                          "description":  "Unique procedure identifier (UUID)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "subject.getReferenceKey(Patient)",
+                                          "name":  "patient_id",
+                                          "description":  "Reference to patient â€” joins to pt-demographics.patient_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "encounter.getReferenceKey(Encounter)",
+                                          "name":  "encounter_id",
+                                          "description":  "Reference to encounter where procedure was performed",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.code",
+                                          "name":  "procedure_code",
+                                          "description":  "ICD-9 or ICD-10 procedure code",
+                                          "collection":  true,
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR[]"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.system",
+                                          "name":  "procedure_system",
+                                          "description":  "Coding system URI (mimic-procedure-icd9 or mimic-procedure-icd10)",
+                                          "collection":  true,
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/uri",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR[]"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "code.coding.display",
+                                          "name":  "procedure_desc",
+                                          "description":  "Procedure description (e.g. Percutaneous abdominal drainage)",
+                                          "collection":  true,
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR[]"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "performedDateTime",
+                                          "name":  "procedure_time",
+                                          "description":  "Date/time procedure was performed (NULL = only date recorded, or missing)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/dateTime",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "TIMESTAMP WITH TIME ZONE"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "status",
+                                          "name":  "status",
+                                          "description":  "Procedure status (completed)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "clinical"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   }
+               ]
+}

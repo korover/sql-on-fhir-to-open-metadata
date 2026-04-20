@@ -1,0 +1,260 @@
+{
+    "resourceType":  "ViewDefinition",
+    "id":  "medication-administrations-icu",
+    "url":  "http://demo.aidbox.app/ViewDefinition/medication-administrations-icu",
+    "version":  "1.0.0",
+    "name":  "MedicationAdministrationsIcu",
+    "title":  "ICU Medication Administrations",
+    "status":  "active",
+    "experimental":  true,
+    "extension":  [
+        {
+            "url":  "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension":  [
+                { "url":  "materialization", "valueCode":  "view" },
+                { "url":  "schema",          "valueString":  "sof" }
+            ]
+        }
+    ],
+    "publisher":  "Health Samurai | SQL-on-FHIR Demo",
+    "contact":  [
+                    {
+                        "name":  "Demo Team",
+                        "telecom":  [
+                                        {
+                                            "system":  "url",
+                                            "value":  "http://demo.aidbox.app"
+                                        }
+                                    ]
+                    }
+                ],
+    "description":  "Actual drug delivery events in the ICU. Critical insight for research: ordered medications â‰  administered medications. Compare with medication-orders to assess adherence and treatment gaps. Source: MIMIC-on-FHIR MimicMedicationAdministrationICU.",
+    "copyright":  "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource":  "MedicationAdministration",
+    "select":  [
+                   {
+                       "column":  [
+                                      {
+                                          "path":  "getResourceKey()",
+                                          "name":  "admin_id",
+                                          "description":  "Unique administration event identifier (UUID)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "subject.getReferenceKey(Patient)",
+                                          "name":  "patient_id",
+                                          "description":  "Reference to patient â€” joins to pt-demographics.patient_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "context.getReferenceKey(Encounter)",
+                                          "name":  "encounter_id",
+                                          "description":  "Reference to ICU encounter via \u0027context\u0027 field â€” joins to icu-stays.stay_id",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "medicationCodeableConcept.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-medication-icu\u0027).code",
+                                          "name":  "medication_code",
+                                          "description":  "MIMIC ICU medication item code",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "medicationCodeableConcept.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-medication-icu\u0027).display",
+                                          "name":  "medication_name",
+                                          "description":  "Medication name as recorded in MIMIC ICU eMAR (e.g. PO Intake, Normal Saline)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "effectiveDateTime",
+                                          "name":  "admin_time",
+                                          "description":  "Date/time drug was administered (NULL = data quality issue)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/dateTime",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "TIMESTAMP WITH TIME ZONE"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "dosage.dose.value",
+                                          "name":  "dose_value",
+                                          "description":  "Administered dose amount (NULL = dose not recorded)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/decimal",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "NUMERIC"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "dosage.dose.unit",
+                                          "name":  "dose_unit",
+                                          "description":  "Administered dose unit (ml, mg, etc.)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "dosage.method.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-medication-method-icu\u0027).code",
+                                          "name":  "admin_method",
+                                          "description":  "Administration method (Bolus, Infusion, Drip, etc.)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "category.coding.where(system = \u0027http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-medadmin-category-icu\u0027).code",
+                                          "name":  "admin_category",
+                                          "description":  "ICU administration category (e.g. 14-Oral/Gastric Intake, 1-Intubation)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "status",
+                                          "name":  "status",
+                                          "description":  "Administration status (completed, stopped, not-done)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "pharmacy"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   }
+               ]
+}

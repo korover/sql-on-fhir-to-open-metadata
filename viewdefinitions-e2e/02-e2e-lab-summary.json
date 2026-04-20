@@ -1,0 +1,112 @@
+{
+    "resourceType": "ViewDefinition",
+    "id": "e2e-lab-summary",
+    "url": "http://demo.aidbox.app/ViewDefinition/e2e-lab-summary",
+    "version": "1.0.0",
+    "name": "E2eLabSummary",
+    "title": "E2E Lab Summary",
+    "status": "active",
+    "experimental": true,
+    "extension": [
+        {
+            "url": "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension": [
+                { "url": "materialization", "valueCode": "view" },
+                { "url": "schema", "valueString": "sof" }
+            ]
+        }
+    ],
+    "publisher": "Health Samurai | SQL-on-FHIR Demo",
+    "contact": [
+        {
+            "name": "Demo Team",
+            "telecom": [
+                {
+                    "system": "url",
+                    "value": "http://demo.aidbox.app"
+                }
+            ]
+        }
+    ],
+    "description": "Minimal end-to-end Observation fixture used to validate fhir2om enrichment, table lineage, and column lineage using a filtered laboratory slice.",
+    "copyright": "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource": "Observation",
+    "where": [
+        {
+            "path": "meta.profile.where($this = 'http://mimic.mit.edu/fhir/mimic/StructureDefinition/mimic-observation-labevents').exists()",
+            "description": "Restrict fixture rows to MIMIC laboratory observations."
+        }
+    ],
+    "select": [
+        {
+            "column": [
+                {
+                    "path": "getResourceKey()",
+                    "name": "obs_id",
+                    "description": "Fixture observation UUID from the source FHIR Observation resource.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "subject.getReferenceKey(Patient)",
+                    "name": "patient_id",
+                    "description": "Reference to the upstream patient resource for lineage and join validation.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "code.coding.where(system = 'http://mimic.mit.edu/fhir/mimic/CodeSystem/mimic-d-labitems').display",
+                    "name": "lab_name",
+                    "description": "Display name of the laboratory test for source metadata and lineage checks.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "effectiveDateTime",
+                    "name": "collection_time",
+                    "description": "Collection timestamp retained as a PHI-tagged temporal field.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/dateTime",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "TIMESTAMP WITH TIME ZONE" }
+                    ]
+                },
+                {
+                    "path": "valueQuantity.value",
+                    "name": "value_numeric",
+                    "description": "Numeric laboratory result value used to validate profiling and column metadata.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/decimal",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "NUMERIC" }
+                    ]
+                },
+                {
+                    "path": "status",
+                    "name": "status",
+                    "description": "FHIR Observation status included as a simple coded field in the fixture.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "laboratory" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                }
+            ]
+        }
+    ]
+}

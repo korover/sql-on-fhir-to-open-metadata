@@ -1,0 +1,84 @@
+{
+    "resourceType": "ViewDefinition",
+    "id": "e2e-patient-summary",
+    "url": "http://demo.aidbox.app/ViewDefinition/e2e-patient-summary",
+    "version": "1.0.0",
+    "name": "E2ePatientSummary",
+    "title": "E2E Patient Summary",
+    "status": "active",
+    "experimental": true,
+    "extension": [
+        {
+            "url": "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension": [
+                { "url": "materialization", "valueCode": "view" },
+                { "url": "schema", "valueString": "sof" }
+            ]
+        }
+    ],
+    "publisher": "Health Samurai | SQL-on-FHIR Demo",
+    "contact": [
+        {
+            "name": "Demo Team",
+            "telecom": [
+                {
+                    "system": "url",
+                    "value": "http://demo.aidbox.app"
+                }
+            ]
+        }
+    ],
+    "description": "Minimal end-to-end Patient fixture used to validate fhir2om crawl, enrichment, lineage, and profiling flows. One row per patient.",
+    "copyright": "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. Data is de-identified per HIPAA Safe Harbor. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource": "Patient",
+    "select": [
+        {
+            "column": [
+                {
+                    "path": "getResourceKey()",
+                    "name": "patient_id",
+                    "description": "Fixture patient UUID from the source FHIR Patient resource.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/id",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "identifier.where(system = 'http://mimic.mit.edu/fhir/mimic/identifier/patient').value",
+                    "name": "mimic_subject_id",
+                    "description": "Original MIMIC patient identifier used to verify source metadata enrichment.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/string",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "gender",
+                    "name": "gender",
+                    "description": "Patient gender code from FHIR Patient.gender.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/code",
+                    "tag": [
+                        { "name": "phi", "value": "false" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "VARCHAR" }
+                    ]
+                },
+                {
+                    "path": "birthDate",
+                    "name": "birth_date",
+                    "description": "Birth date retained as a PHI-tagged field for enrichment and profiling checks.",
+                    "type": "http://hl7.org/fhir/StructureDefinition/date",
+                    "tag": [
+                        { "name": "phi", "value": "true" },
+                        { "name": "domain", "value": "demographics" },
+                        { "name": "ansi/type", "value": "DATE" }
+                    ]
+                }
+            ]
+        }
+    ]
+}

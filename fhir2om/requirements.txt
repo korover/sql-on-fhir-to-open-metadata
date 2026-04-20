@@ -1,0 +1,5 @@
+openmetadata-ingestion[postgres]==1.12.4
+pyyaml>=6.0
+click>=8.0
+requests>=2.31
+sqlglot>=25.0

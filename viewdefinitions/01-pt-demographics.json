@@ -1,0 +1,160 @@
+{
+    "resourceType":  "ViewDefinition",
+    "id":  "pt-demographics",
+    "url":  "http://demo.aidbox.app/ViewDefinition/pt-demographics",
+    "version":  "1.0.0",
+    "name":  "PatientDemographics",
+    "title":  "Patient Demographics",
+    "status":  "active",
+    "experimental":  true,
+    "extension":  [
+        {
+            "url":  "https://fhir.aidbox.app/fhir/Extension/view-definition",
+            "extension":  [
+                { "url":  "materialization", "valueCode":  "view" },
+                { "url":  "schema",          "valueString":  "sof" }
+            ]
+        }
+    ],
+    "publisher":  "Health Samurai | SQL-on-FHIR Demo",
+    "contact":  [
+                    {
+                        "name":  "Demo Team",
+                        "telecom":  [
+                                        {
+                                            "system":  "url",
+                                            "value":  "http://demo.aidbox.app"
+                                        }
+                                    ]
+                    }
+                ],
+    "description":  "Flat demographic table for research cohort eligibility, stratification, and reporting. One row per patient. Source: MIMIC-on-FHIR Patient resources.",
+    "copyright":  "Derived from MIMIC-IV Clinical Database Demo, PhysioNet. Data is de-identified per HIPAA Safe Harbor. License: https://physionet.org/content/mimic-iv-demo-omop/",
+    "resource":  "Patient",
+    "select":  [
+                   {
+                       "column":  [
+                                      {
+                                          "path":  "getResourceKey()",
+                                          "name":  "patient_id",
+                                          "description":  "Unique patient identifier (UUID)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/id",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "demographics"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "identifier.where(system = \u0027http://mimic.mit.edu/fhir/mimic/identifier/patient\u0027).value",
+                                          "name":  "mimic_subject_id",
+                                          "description":  "MIMIC-IV subject_id â€” original integer patient identifier before UUID mapping",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/string",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "demographics"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "birthDate",
+                                          "name":  "birth_date",
+                                          "description":  "Date of birth (de-identified / date-shifted in MIMIC)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/date",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "true"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "demographics"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "DATE"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "gender",
+                                          "name":  "gender",
+                                          "description":  "Biological sex: male or female",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "demographics"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "maritalStatus.coding.where(system = \u0027http://terminology.hl7.org/CodeSystem/v3-MaritalStatus\u0027).code",
+                                          "name":  "marital_status",
+                                          "description":  "Marital status code (S=Single, M=Married, D=Divorced, W=Widowed)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "demographics"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      },
+                                      {
+                                          "path":  "communication.language.coding.where(system = \u0027urn:ietf:bcp:47\u0027).code",
+                                          "name":  "language",
+                                          "description":  "Preferred communication language (BCP-47 code, e.g. \u0027en\u0027)",
+                                          "type":  "http://hl7.org/fhir/StructureDefinition/code",
+                                          "tag":  [
+                                                      {
+                                                          "name":  "phi",
+                                                          "value":  "false"
+                                                      },
+                                                      {
+                                                          "name":  "domain",
+                                                          "value":  "demographics"
+                                                      },
+                                                      {
+                                                          "name":  "ansi/type",
+                                                          "value":  "VARCHAR"
+                                                      }
+                                                  ]
+                                      }
+                                  ]
+                   }
+               ]
+}

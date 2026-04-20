@@ -1,0 +1,14 @@
+{ns hl7-terminology-r4.ext-mif-relationship-transitivity,
+ import #{hl7-fhir-r4-core.code
+          zen.fhir
+          hl7-terminology-r4.value-set.mif-conceptRelationshipTransitivity},
+ schema {:zen/tags #{zen.fhir/extension
+                     zen/schema
+                     zen.fhir/structure-schema},
+         :zen/desc "Indicates whether the relationship always (transitive) or never (antitransitive) propagates such that if the association exists from A to B and from B to C that the relationship can be inferred to exist from A to C",
+         :zen.fhir/type "code",
+         :zen.fhir/profileUri "http://terminology.hl7.org/StructureDefinition/ext-mif-relationship-transitivity",
+         :zen.fhir/version "0.6.42",
+         :confirms #{hl7-fhir-r4-core.code/schema},
+         :zen.fhir/value-set {:symbol hl7-terminology-r4.value-set.mif-conceptRelationshipTransitivity/value-set,
+                              :strength :required}}}

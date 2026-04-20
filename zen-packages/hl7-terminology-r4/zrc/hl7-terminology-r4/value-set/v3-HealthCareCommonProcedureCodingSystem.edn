@@ -1,0 +1,9 @@
+{ns hl7-terminology-r4.value-set.v3-HealthCareCommonProcedureCodingSystem,
+ import #{zen.fhir},
+ value-set {:zen/tags #{zen.fhir/value-set},
+            :zen/desc "This value set includes all HCPCS Level II codes.",
+            :zen.fhir/version "0.6.42",
+            :fhir/code-systems #{{:fhir/url "https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+                                  :zen.fhir/content :not-present}},
+            :uri "http://terminology.hl7.org/ValueSet/v3-HealthCareCommonProcedureCodingSystem",
+            :version "3.0.0"}}
